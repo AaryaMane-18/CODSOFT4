@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Quiz</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  /* BACKGROUND IMAGE */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+    background: url("bg.jpg") no-repeat center center;
+    background-size: cover;
+    background-attachment: fixed;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+
+    margin: 0;
+    color: #333;
+    position: relative;
+  }
+
+  /* DARK OVERLAY */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    z-index: -1;
+  }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    padding: 30px 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 550px;
+    text-align: left;
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+  }
+
+  h2 {
+    font-size: 24px;
+    margin-bottom: 15px;
+    text-align: center;
+    color: #333;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  button {
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 10px;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  #add-btn { background: #667eea; color: white; }
+  #add-btn:hover { background: #5a67d8; }
+
+  #save-btn { background: #48bb78; color: white; }
+  #save-btn:hover { background: #38a169; }
+
+  #delete-btn { background: #f56565; color: white; }
+  #delete-btn:hover { background: #e53e3e; }
+
+  #take-btn { background: #ed8936; color: white; }
+  #take-btn:hover { background: #dd6b20; }
+
+  #home-btn { background: #4fd1c5; color: white; }
+  #home-btn:hover { background: #38b2ac; }
+
+  #status {
+    margin-top:10px;
+    color:green;
+    font-weight:bold;
+  }
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Create Your Quiz</h2>
+
+  <input type="text" id="question-input" placeholder="Enter question">
+  <input type="text" id="option1" placeholder="Option 1">
+  <input type="text" id="option2" placeholder="Option 2">
+  <input type="text" id="option3" placeholder="Option 3">
+  <input type="text" id="option4" placeholder="Option 4">
+
+  <select id="answer">
+    <option value="">Select Correct Answer</option>
+    <option value="1">Option 1</option>
+    <option value="2">Option 2</option>
+    <option value="3">Option 3</option>
+    <option value="4">Option 4</option>
+  </select>
+
+  <div>
+    <button id="add-btn">Add Question</button>
+    <button id="save-btn">Save Quiz</button>
+    <button id="delete-btn">Delete Quiz</button>
+    <button id="take-btn">Take Quiz</button>
+    <button id="home-btn">Back Home</button>
+  </div>
+
+  <p id="status"></p>
+</div>
+
+<script>
+let quizData = JSON.parse(localStorage.getItem("myQuiz")) || [];
+const statusEl = document.getElementById("status");
+
+document.getElementById("add-btn").addEventListener("click", () => {
+  const q = document.getElementById("question-input").value.trim();
+  const o1 = document.getElementById("option1").value.trim();
+  const o2 = document.getElementById("option2").value.trim();
+  const o3 = document.getElementById("option3").value.trim();
+  const o4 = document.getElementById("option4").value.trim();
+  const ans = document.getElementById("answer").value;
+
+  if(!q || !o1 || !o2 || !o3 || !o4 || !ans) {
+    alert("Please fill all fields!");
+    return;
+  }
+
+  quizData.push({
+    question: q,
+    options: [o1, o2, o3, o4],
+    answer: [o1, o2, o3, o4][ans-1]
+  });
+
+  document.getElementById("question-input").value = "";
+  document.getElementById("option1").value = "";
+  document.getElementById("option2").value = "";
+  document.getElementById("option3").value = "";
+  document.getElementById("option4").value = "";
+  document.getElementById("answer").value = "";
+
+  statusEl.textContent = "Question added! Total: " + quizData.length;
+});
+
+document.getElementById("save-btn").addEventListener("click", () => {
+  if(quizData.length === 0){
+    alert("Add questions first!");
+    return;
+  }
+  localStorage.setItem("myQuiz", JSON.stringify(quizData));
+  statusEl.textContent = "Quiz saved successfully!";
+});
+
+document.getElementById("delete-btn").addEventListener("click", () => {
+  if(confirm("Delete all questions?")){
+    quizData = [];
+    localStorage.removeItem("myQuiz");
+    statusEl.textContent = "Quiz deleted!";
+  }
+});
+
+document.getElementById("take-btn").addEventListener("click", () => {
+  if(quizData.length === 0){
+    alert("Add at least one question!");
+    return;
+  }
+  localStorage.setItem("myQuiz", JSON.stringify(quizData));
+  window.location.href = "take_quiz.html";
+});
+
+document.getElementById("home-btn").addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+</script>
+
+</body>
+</html>

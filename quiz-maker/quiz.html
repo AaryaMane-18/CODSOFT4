@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Take Quiz</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+/* WALLPAPER BACKGROUND */
+body{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+
+  background:url("bg.jpg") no-repeat center center;
+  background-size:cover;
+  position:relative;
+}
+
+/* DARK OVERLAY */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+  z-index:-1;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.95);
+  padding:30px;
+  border-radius:20px;
+  width:100%;
+  max-width:600px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.4);
+  position:relative;
+  text-align:center;
+}
+
+/* TEXT */
+h2{
+  margin-bottom:20px;
+  color:#333;
+}
+
+/* OPTIONS */
+ul{
+  list-style:none;
+  padding:0;
+}
+
+li{
+  margin-bottom:12px;
+}
+
+.option-btn{
+  width:100%;
+  padding:12px;
+  font-size:16px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  transition:0.3s;
+  font-weight:bold;
+  background:#e2e8f0;
+}
+
+.option-btn:hover{
+  background:#cbd5e1;
+  transform:scale(1.03);
+}
+
+/* BUTTONS */
+#next-btn,#home-btn{
+  padding:12px 20px;
+  margin-top:15px;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+#next-btn{
+  background:#667eea;
+  color:#fff;
+  margin-right:10px;
+}
+
+#next-btn:hover{
+  background:#5a67d8;
+  transform:scale(1.05);
+}
+
+#home-btn{
+  background:#48bb78;
+  color:#fff;
+}
+
+#home-btn:hover{
+  background:#38a169;
+  transform:scale(1.05);
+}
+
+/* TIMER */
+#timer{
+  position:absolute;
+  top:15px;
+  right:20px;
+  padding:5px 12px;
+  border-radius:10px;
+  font-weight:bold;
+  font-size:14px;
+  color:white;
+  background:#f56565;
+}
+
+/* RESULT */
+#result{
+  font-size:20px;
+  font-weight:bold;
+  color:#333;
+  margin-top:20px;
+}
+
+/* MOBILE */
+@media(max-width:600px){
+  .card{
+    width:90%;
+    padding:20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="quiz-card">
+  <div id="timer">10s</div>
+  <div id="progress">Question</div>
+  <h2 id="question">Question Text</h2>
+  <ul id="options"></ul>
+
+  <div>
+    <button id="next-btn">Next</button>
+    <button id="home-btn">Back Home</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+let quizData = JSON.parse(localStorage.getItem("myQuiz")) || [];
+
+if(quizData.length === 0){
+  alert("No quizzes available! Please create a quiz first.");
+  window.location.href = "create.html";
+}
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 10;
+let timerId;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const progressEl = document.getElementById("progress");
+const nextBtn = document.getElementById("next-btn");
+const timerEl = document.getElementById("timer");
+const homeBtn = document.getElementById("home-btn");
+const resultEl = document.getElementById("result");
+
+function loadQuestion(){
+  clearInterval(timerId);
+  timeLeft = 10;
+  timerEl.textContent = timeLeft + "s";
+
+  const current = quizData[currentQuestion];
+  questionEl.textContent = current.question;
+  progressEl.textContent = `Question ${currentQuestion+1} of ${quizData.length}`;
+
+  optionsEl.innerHTML = "";
+
+  current.options.forEach(option=>{
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+
+    btn.textContent = option;
+    btn.className = "option-btn";
+
+    btn.onclick = ()=>selectOption(option,btn);
+
+    li.appendChild(btn);
+    optionsEl.appendChild(li);
+  });
+
+  resultEl.textContent = "";
+
+  timerId = setInterval(updateTimer,1000);
+}
+
+function updateTimer(){
+  timeLeft--;
+  timerEl.textContent = timeLeft + "s";
+
+  if(timeLeft <= 0){
+    clearInterval(timerId);
+    nextQuestion();
+  }
+}
+
+function selectOption(selected,btn){
+  clearInterval(timerId);
+
+  const correct = quizData[currentQuestion].answer;
+  const buttons = document.querySelectorAll("#options button");
+
+  buttons.forEach(b=>b.disabled=true);
+
+  if(selected === correct){
+    btn.style.background="#48bb78";
+    resultEl.textContent="Correct!";
+    resultEl.style.color="#48bb78";
+    score++;
+  } else {
+    btn.style.background="#f56565";
+    resultEl.textContent=`Wrong! Correct: ${correct}`;
+    resultEl.style.color="#f56565";
+
+    buttons.forEach(b=>{
+      if(b.textContent===correct){
+        b.style.background="#48bb78";
+      }
+    });
+  }
+}
+
+nextBtn.onclick = nextQuestion;
+
+function nextQuestion(){
+  currentQuestion++;
+
+  if(currentQuestion < quizData.length){
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  questionEl.textContent="Quiz Finished!";
+  optionsEl.innerHTML="";
+  progressEl.textContent="";
+  timerEl.style.display="none";
+  nextBtn.style.display="none";
+
+  resultEl.innerHTML=`Your Score: <span style="color:#667eea">${score}</span> / ${quizData.length}`;
+}
+
+homeBtn.onclick = ()=>window.location.href="index.html";
+
+window.onload = loadQuestion;
+</script>
+
+</body>
+</html>

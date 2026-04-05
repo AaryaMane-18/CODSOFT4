@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Result</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #667eea, #764ba2); /* same as homepage */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .result-container {
+      background: white;
+      padding: 30px 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .result-container h2 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .result-container p {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #555;
+    }
+
+    #home-btn {
+      padding: 12px 25px;
+      font-size: 16px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #home-btn:hover {
+      background: #5a67d8;
+    }
+  </style>
+</head>
+<body>
+  <div class="result-container">
+    <h2>Quiz Completed!</h2>
+    <p id="score">Your Score: 0/0</p>
+    <button id="home-btn">Back Home</button>
+  </div>
+
+  <script>
+    const score = localStorage.getItem("quizScore") || 0;
+    const total = localStorage.getItem("quizTotal") || 0;
+    document.getElementById("score").innerText = `Your Score: ${score} / ${total}`;
+
+    document.getElementById("home-btn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
